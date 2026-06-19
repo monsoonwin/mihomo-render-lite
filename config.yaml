@@ -1,0 +1,42 @@
+mixed-port: MIXED_PORT
+allow-lan: false
+mode: rule
+log-level: info
+
+# Web 控制面板 API
+external-controller: 0.0.0.0:9090
+secret: ""
+
+# ===== Web UI =====
+external-ui: ui
+external-ui-url: https://github.com/MetaCubeX/Yacd-meta/archive/gh-pages.zip
+
+# ===== 订阅（你自己替换）=====
+proxy-providers:
+  mysub:
+    type: http
+    url: "https://ryan-ai.de/api/subscription/17272a675fc8fec93646d53056e7c6b89bdbc67995170c0e8518aa94ad0f3cce"
+    interval: 3600
+    path: ./providers.yaml
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 600
+
+# ===== 策略组 =====
+proxy-groups:
+  - name: PROXY
+    type: select
+    use:
+      - mysub
+
+  - name: AUTO
+    type: url-test
+    use:
+      - mysub
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+
+# ===== 规则 =====
+rules:
+  - MATCH,PROXY
